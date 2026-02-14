@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 1.5cm;
+  }
+
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background: white !important;
+  }
+
+  /* Hide interactive elements */
+  .no-print,
+  button:not(.print-include),
+  input,
+  textarea,
+  select,
+  nav,
+  aside,
+  header nav {
+    display: none !important;
+  }
+
+  /* Print layout adjustments */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-break-before {
+    break-before: page;
+  }
+
+  .print-break-after {
+    break-after: page;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  /* Print header */
+  .print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #1e40af;
+    padding-bottom: 1rem;
+  }
+
+  /* Year view optimization */
+  .grid {
+    gap: 0.5rem !important;
+  }
+
+  /* Event cards for print */
+  .border-l-4 {
+    border-left-width: 3px !important;
+  }
+
+  /* Legend for print */
+  .legend-print {
+    display: block !important;
+    margin-top: 2rem;
+    page-break-before: always;
+  }
+
+  /* Ensure colors print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Font size adjustments */
+  body {
+    font-size: 10pt;
+  }
+
+  h1 {
+    font-size: 18pt;
+  }
+
+  h2 {
+    font-size: 14pt;
+  }
+
+  h3 {
+    font-size: 12pt;
+  }
+
+  /* Remove shadows for cleaner print */
+  .shadow,
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg {
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-400 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+/* Focus Styles for Accessibility */
+*:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-offset-2;
+}
+
+/* Ramadan Mode Theme */
+.ramadan-mode {
+  accent-color: #d97706;
+}
+
+.ramadan-mode .ramadan-accent {
+  @apply text-ramadan;
+}
+
+.ramadan-mode .ramadan-bg {
+  @apply bg-amber-50;
+}
