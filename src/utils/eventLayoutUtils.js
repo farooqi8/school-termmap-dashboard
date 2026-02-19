@@ -78,6 +78,9 @@ export const calculateEventLanes = (events) => {
       e.id !== event.id && eventsOverlap(event, e)
     );
     
+    // Set overlap count
+    event.overlapCount = overlappingEvents.length;
+    
     if (overlappingEvents.length === 0) {
       event.totalLanes = 1;
     } else {

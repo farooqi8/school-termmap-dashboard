@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Header, Sidebar, BottomNav } from '../components/layout';
 import { YearView, MonthView, WeekView } from '../components/calendar';
-import { Legend, Filters } from '../components/events';
+import { Legend, Filters, CreateEventModal } from '../components/events';
 import { WhatsNext, SearchBar } from '../components/productivity';
 import { Button, Loading } from '../components/common';
-import { useFilters, useSettings, useLanguage } from '../hooks';
+import { useFilters, useSettings, useLanguage, useAuth } from '../hooks';
 import eventService from '../services/eventService';
 import { getCurrentAcademicYear } from '../utils/dateUtils';
 import { detectConflicts } from '../utils/conflictUtils';
@@ -17,11 +17,14 @@ const Dashboard = () => {
   const { filters } = useFilters();
   const { calendarView, setCalendarView } = useSettings();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   
   const [events, setEvents] = useState([]);
   const [filteredEvents, setFilteredEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Date navigation state
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -108,6 +111,17 @@ const Dashboard = () => {
     setCurrentDate(new Date());
   };
 
+  const handleCreateEvent = async (eventData) => {
+    const result = await eventService.createEvent(eventData);
+    if (result.success) {
+      // Reload events to show the new one
+      await loadEvents();
+      setShowCreateModal(false);
+    } else {
+      throw new Error(result.error || 'Failed to create event');
+    }
+  };
+
   const renderCalendar = () => {
     if (loading) {
       return <Loading size="lg" text={t('common.loadingEvents')} />;
@@ -178,8 +192,9 @@ const Dashboard = () => {
 
             {/* View Switcher and Navigation */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              {/* View Buttons */}
-              <div className="flex items-center space-x-2 rtl:space-x-reverse">
+              {/* View Buttons and Create Button */}
+              <div className="flex items-center space-x-2 rtl:space-x-reverse gap-4">
+                <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Button
                   variant={calendarView === 'year' ? 'primary' : 'secondary'}
                   size="sm"
@@ -194,13 +209,29 @@ const Dashboard = () => {
                 >
                   {t('view.month')}
                 </Button>
-                <Button
-                  variant={calendarView === 'week' ? 'primary' : 'secondary'}
-                  size="sm"
-                  onClick={() => handleViewChange('week')}
-                >
-                  {t('view.week')}
-                </Button>
+                  <Button
+                    variant={calendarView === 'week' ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => handleViewChange('week')}
+                  >
+                    {t('view.week')}
+                  </Button>
+                </div>
+
+                {/* Create Event Button (Admin Only) */}
+                {isAdmin && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setShowCreateModal(true)}
+                    className="bg-green-600 hover:bg-green-700 border-green-600"
+                  >
+                    <svg className="w-4 h-4 mr-1 rtl:ml-1 rtl:mr-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Create Event
+                  </Button>
+                )}
               </div>
 
               {/* Navigation */}
@@ -300,6 +331,13 @@ const Dashboard = () => {
       </div>
 
       <BottomNav />
+
+      {/* Create Event Modal */}
+      <CreateEventModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onEventCreated={handleCreateEvent}
+      />
     </div>
   );
 };
