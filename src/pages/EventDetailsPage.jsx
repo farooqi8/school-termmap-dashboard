@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Badge, Card, Modal, Loading } from '../components/common';
+import { CreateEventModal } from '../components/events';
 import { useAuth, useLanguage } from '../hooks';
 import eventService from '../services/eventService';
 import { formatDateLong, formatTimestamp } from '../utils/dateUtils';
@@ -22,6 +23,7 @@ const EventDetailsPage = () => {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -66,6 +68,17 @@ const EventDetailsPage = () => {
     } else {
       alert('Failed to delete event');
       setDeleting(false);
+    }
+  };
+
+  const handleEditEvent = async (eventData) => {
+    const result = await eventService.updateEvent(id, eventData, 'Event edited');
+    if (result.success) {
+      await loadEvent();
+      setShowEditModal(false);
+      alert('Event updated successfully!');
+    } else {
+      throw new Error(result.error || 'Failed to update event');
     }
   };
 
@@ -131,19 +144,32 @@ const EventDetailsPage = () => {
               </div>
             </div>
 
-            {isAdmin && (
-              <Button
-                variant="danger"
-                onClick={() => setShowDeleteModal(true)}
-              >
-                {t('event.delete')}
-              </Button>
-            )}
-            {!isAdmin && (
-              <Badge variant="default" size="lg">
-                👁️ {t('permission.viewOnly')}
-              </Badge>
-            )}
+            <div className="flex gap-2">
+              {isAdmin && (
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={() => setShowEditModal(true)}
+                  >
+                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onClick={() => setShowDeleteModal(true)}
+                  >
+                    {t('event.delete')}
+                  </Button>
+                </>
+              )}
+              {!isAdmin && (
+                <Badge variant="default" size="lg">
+                  👁️ {t('permission.viewOnly')}
+                </Badge>
+              )}
+            </div>
           </div>
 
           {/* Event Details */}
@@ -164,7 +190,9 @@ const EventDetailsPage = () => {
               </svg>
               <div>
                 <p className="text-sm text-gray-600">{t('common.time')}</p>
-                <p className="font-semibold">{event.startTime} - {event.endTime}</p>
+                <p className="font-semibold">
+                  {event.isAllDay ? 'All Day' : `${event.startTime} - ${event.endTime}`}
+                </p>
               </div>
             </div>
           </div>
@@ -255,6 +283,15 @@ const EventDetailsPage = () => {
           )}
         </Card>
       </div>
+
+      {/* Edit Event Modal */}
+      <CreateEventModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        onEventCreated={handleEditEvent}
+        editMode={true}
+        existingEvent={event}
+      />
 
       {/* Delete Confirmation Modal */}
       <Modal

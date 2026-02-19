@@ -93,10 +93,14 @@ const WeekView = ({ startDate, events = [] }) => {
         <div className="grid grid-cols-7 gap-2">
           {weekDates.map((date, index) => {
             const dateStr = formatDate(date);
-            const dayEvents = eventsByDate[dateStr] || [];
+            const allDayEvents = eventsByDate[dateStr] || [];
             const dayName = getDayNameShort(date).toLowerCase();
             const daySchedule = timetable[dayName === 'sun' || dayName === 'sat' ? 'monday' : dayName] || [];
             const today = isToday(date);
+
+            // Separate all-day events from timed events
+            const timedEvents = allDayEvents.filter(e => !e.isAllDay);
+            const holidayEvents = allDayEvents.filter(e => e.isAllDay);
 
             return (
               <div key={index} className={`border rounded-lg ${today ? 'border-primary bg-blue-50' : 'border-gray-200 bg-white'}`}>
@@ -107,6 +111,25 @@ const WeekView = ({ startDate, events = [] }) => {
                     <div className="text-2xl font-bold">{date.getDate()}</div>
                   </div>
                 </div>
+
+                {/* All-Day Events Row */}
+                {holidayEvents.length > 0 && (
+                  <div className="bg-purple-50 border-b border-purple-200 p-2">
+                    <div className="text-xs font-semibold text-purple-700 mb-1">All Day</div>
+                    {holidayEvents.map(event => {
+                      const category = categories.find(c => c.id === event.category);
+                      return (
+                        <div
+                          key={event.id}
+                          onClick={() => navigate(`/event/${event.id}`)}
+                          className="bg-white border-l-2 border-purple-500 rounded px-2 py-1 mb-1 text-xs cursor-pointer hover:shadow-md transition-shadow"
+                        >
+                          <span className="font-medium">{category?.icon} {event.title}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Timetable and Events Container */}
                 <div className="p-2 relative" style={{ minHeight: `${totalMinutes * minuteHeight}px` }}>
@@ -145,9 +168,9 @@ const WeekView = ({ startDate, events = [] }) => {
                     })}
                   </div>
 
-                  {/* Events Overlay - Top Layer */}
+                  {/* Events Overlay - Top Layer (only timed events) */}
                   <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 10 }}>
-                    {dayEvents.map(event => {
+                    {timedEvents.map(event => {
                     const startMinutes = parseTimeToMinutes(event.startTime) - earliestMinutes;
                     const duration = parseTimeToMinutes(event.endTime) - parseTimeToMinutes(event.startTime);
                     const top = startMinutes * minuteHeight;
@@ -211,8 +234,12 @@ const WeekView = ({ startDate, events = [] }) => {
       <div className="lg:hidden space-y-4">
         {weekDates.map((date, index) => {
           const dateStr = formatDate(date);
-          const dayEvents = eventsByDate[dateStr] || [];
+          const allEvents = eventsByDate[dateStr] || [];
           const today = isToday(date);
+
+          // Separate all-day and timed events
+          const allDayEvents = allEvents.filter(e => e.isAllDay);
+          const timedEvents = allEvents.filter(e => !e.isAllDay);
 
           return (
             <div key={index} className={`border rounded-lg ${today ? 'border-primary' : 'border-gray-200'}`}>
@@ -223,28 +250,48 @@ const WeekView = ({ startDate, events = [] }) => {
               </div>
               
               <div className="p-3 space-y-2">
-                {dayEvents.length === 0 ? (
+                {allEvents.length === 0 ? (
                   <p className="text-sm text-gray-500">No events</p>
                 ) : (
-                  dayEvents.map(event => {
-                    const category = categories.find(c => c.id === event.category);
-                    return (
-                      <div
-                        key={event.id}
-                        onClick={() => navigate(`/event/${event.id}`)}
-                        className="p-2 border-l-4 rounded cursor-pointer hover:bg-gray-50"
-                        style={{ borderLeftColor: `var(--color-${category?.color})` }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">{category?.icon} {event.title}</span>
-                          <Badge variant={category?.color} size="sm">{category?.label}</Badge>
+                  <>
+                    {/* All-day events */}
+                    {allDayEvents.map(event => {
+                      const category = categories.find(c => c.id === event.category);
+                      return (
+                        <div
+                          key={event.id}
+                          onClick={() => navigate(`/event/${event.id}`)}
+                          className="p-2 bg-purple-50 border-l-4 border-purple-500 rounded cursor-pointer hover:shadow-md"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{category?.icon} {event.title}</span>
+                            <Badge variant="default" size="sm">All Day</Badge>
+                          </div>
                         </div>
-                        <div className="text-sm text-gray-600 mt-1">
-                          {event.startTime} - {event.endTime}
+                      );
+                    })}
+                    
+                    {/* Timed events */}
+                    {timedEvents.map(event => {
+                      const category = categories.find(c => c.id === event.category);
+                      return (
+                        <div
+                          key={event.id}
+                          onClick={() => navigate(`/event/${event.id}`)}
+                          className="p-2 border-l-4 rounded cursor-pointer hover:bg-gray-50"
+                          style={{ borderLeftColor: `var(--color-${category?.color})` }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{category?.icon} {event.title}</span>
+                            <Badge variant={category?.color} size="sm">{category?.label}</Badge>
+                          </div>
+                          <div className="text-sm text-gray-600 mt-1">
+                            {event.startTime} - {event.endTime}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })
+                      );
+                    })}
+                  </>
                 )}
               </div>
             </div>

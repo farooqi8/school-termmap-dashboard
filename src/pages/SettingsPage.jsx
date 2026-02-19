@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Loading } from '../components/common';
 import { Filters } from '../components/events';
-import { useSettings, useFilters } from '../hooks';
+import TimetableEditor from '../components/settings/TimetableEditor';
+import { useSettings, useFilters, useAuth } from '../hooks';
 
 /**
  * SettingsPage Component
@@ -10,6 +11,9 @@ import { useSettings, useFilters } from '../hooks';
  */
 const SettingsPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  
   const { 
     isRamadanMode, 
     toggleRamadanMode, 
@@ -108,6 +112,9 @@ const SettingsPage = () => {
               </div>
             </div>
           </Card>
+
+          {/* Timetable Editor - Admin Only */}
+          {isAdmin && <TimetableEditor />}
 
           {/* Event Filters */}
           <Card padding="lg">
