@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
 import settingsService from '../../services/settingsService';
 import { Badge } from '../common';
+import { useLanguage } from '../../hooks';
 
 /**
  * Header Component
@@ -10,6 +11,7 @@ import { Badge } from '../common';
  */
 const Header = () => {
   const navigate = useNavigate();
+  const { language, changeLanguage, t } = useLanguage();
   const [user, setUser] = useState(null);
   const [isRamadanMode, setIsRamadanMode] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -52,8 +54,8 @@ const Header = () => {
                 <span className="text-white text-xl font-bold">TM</span>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">TermMap Board</h1>
-                <p className="text-xs text-gray-500">School Dashboard</p>
+                <h1 className="text-xl font-bold text-gray-900">{t('app.title')}</h1>
+                <p className="text-xs text-gray-500">{t('app.subtitle')}</p>
               </div>
             </button>
           </div>
@@ -63,31 +65,57 @@ const Header = () => {
             <div className="hidden md:flex items-center space-x-2 bg-amber-50 px-4 py-2 rounded-lg border border-ramadan">
               <span className="text-2xl">🌙</span>
               <div>
-                <p className="text-sm font-semibold text-ramadan">Ramadan Mode</p>
-                <p className="text-xs text-amber-700">Adjusted Schedule Active</p>
+                <p className="text-sm font-semibold text-ramadan">{t('settings.ramadanMode')}</p>
+                <p className="text-xs text-amber-700">{t('settings.ramadanAdjusted')}</p>
               </div>
             </div>
           )}
 
           {/* Right Side - Actions and User Menu */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 rtl:space-x-reverse">
+            {/* Language Toggle */}
+            <div className="flex items-center bg-gray-100 rounded-lg p-1">
+              <button
+                onClick={() => changeLanguage('en')}
+                className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                  language === 'en' 
+                    ? 'bg-white text-primary shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                title="English"
+              >
+                EN
+              </button>
+              <button
+                onClick={() => changeLanguage('ar')}
+                className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                  language === 'ar' 
+                    ? 'bg-white text-primary shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                title="العربية"
+              >
+                AR
+              </button>
+            </div>
+
             {/* Print Button */}
             <button
               onClick={handlePrint}
-              className="hidden md:flex items-center space-x-2 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Print Year Pack"
+              className="hidden md:flex items-center space-x-2 rtl:space-x-reverse px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              title={t('nav.print')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
               </svg>
-              <span className="text-sm font-medium">Print</span>
+              <span className="text-sm font-medium">{t('nav.print')}</span>
             </button>
 
             {/* Settings Button */}
             <button
               onClick={() => navigate('/settings')}
               className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Settings"
+              title={t('nav.settings')}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -129,15 +157,15 @@ const Header = () => {
                         setShowUserMenu(false);
                         navigate('/settings');
                       }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      className="w-full text-left rtl:text-right px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
-                      Settings
+                      {t('nav.settings')}
                     </button>
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                      className="w-full text-left rtl:text-right px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                     >
-                      Logout
+                      {t('nav.logout')}
                     </button>
                   </div>
                 </>
@@ -152,7 +180,7 @@ const Header = () => {
         <div className="md:hidden px-4 pb-3">
           <div className="flex items-center space-x-2 bg-amber-50 px-3 py-2 rounded-lg border border-ramadan">
             <span className="text-xl">🌙</span>
-            <p className="text-sm font-semibold text-ramadan">Ramadan Mode Active</p>
+            <p className="text-sm font-semibold text-ramadan">{t('settings.ramadanActive')}</p>
           </div>
         </div>
       )}

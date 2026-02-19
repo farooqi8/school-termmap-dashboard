@@ -4,7 +4,7 @@ import { YearView, MonthView, WeekView } from '../components/calendar';
 import { Legend, Filters } from '../components/events';
 import { WhatsNext, SearchBar } from '../components/productivity';
 import { Button, Loading } from '../components/common';
-import { useFilters, useSettings } from '../hooks';
+import { useFilters, useSettings, useLanguage } from '../hooks';
 import eventService from '../services/eventService';
 import { getCurrentAcademicYear } from '../utils/dateUtils';
 import { detectConflicts } from '../utils/conflictUtils';
@@ -16,6 +16,7 @@ import { detectConflicts } from '../utils/conflictUtils';
 const Dashboard = () => {
   const { filters } = useFilters();
   const { calendarView, setCalendarView } = useSettings();
+  const { t } = useLanguage();
   
   const [events, setEvents] = useState([]);
   const [filteredEvents, setFilteredEvents] = useState([]);
@@ -109,7 +110,7 @@ const Dashboard = () => {
 
   const renderCalendar = () => {
     if (loading) {
-      return <Loading size="lg" text="Loading events..." />;
+      return <Loading size="lg" text={t('common.loadingEvents')} />;
     }
 
     switch (calendarView) {
@@ -172,45 +173,45 @@ const Dashboard = () => {
             {/* Search Bar */}
             <SearchBar 
               onSearch={setSearchQuery}
-              placeholder="Search events by title, notes, or category..."
+              placeholder={t('search.placeholder')}
             />
 
             {/* View Switcher and Navigation */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               {/* View Buttons */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Button
                   variant={calendarView === 'year' ? 'primary' : 'secondary'}
                   size="sm"
                   onClick={() => handleViewChange('year')}
                 >
-                  Year
+                  {t('view.year')}
                 </Button>
                 <Button
                   variant={calendarView === 'month' ? 'primary' : 'secondary'}
                   size="sm"
                   onClick={() => handleViewChange('month')}
                 >
-                  Month
+                  {t('view.month')}
                 </Button>
                 <Button
                   variant={calendarView === 'week' ? 'primary' : 'secondary'}
                   size="sm"
                   onClick={() => handleViewChange('week')}
                 >
-                  Week
+                  {t('view.week')}
                 </Button>
               </div>
 
               {/* Navigation */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={onPrev}
                   title="Previous"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </Button>
@@ -220,7 +221,7 @@ const Dashboard = () => {
                   size="sm"
                   onClick={handleToday}
                 >
-                  Today
+                  {t('view.today')}
                 </Button>
                 
                 <Button
@@ -229,7 +230,7 @@ const Dashboard = () => {
                   onClick={onNext}
                   title="Next"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </Button>
@@ -239,18 +240,18 @@ const Dashboard = () => {
             {/* Stats */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
               <span>
-                Total Events: <strong>{filteredEvents.length}</strong>
+                {t('stats.totalEvents')}: <strong>{filteredEvents.length}</strong>
                 {filteredEvents.length !== events.length && (
-                  <span className="text-gray-400"> ({events.length} total)</span>
+                  <span className="text-gray-400"> ({events.length} {t('stats.total')})</span>
                 )}
               </span>
               <span>•</span>
-              <span>Academic Year: <strong>{getCurrentAcademicYear()}</strong></span>
+              <span>{t('stats.academicYear')}: <strong>{getCurrentAcademicYear()}</strong></span>
               {searchQuery && (
                 <>
                   <span>•</span>
                   <span>
-                    Searching: <strong>"{searchQuery}"</strong>
+                    {t('search.searching')}: <strong>"{searchQuery}"</strong>
                   </span>
                 </>
               )}

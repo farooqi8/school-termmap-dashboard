@@ -10,6 +10,7 @@ import {
   isToday,
   parseTimeToMinutes
 } from '../../utils/dateUtils';
+import { calculateEventLanes, getEventLaneStyle } from '../../utils/eventLayoutUtils';
 import { categories } from '../../data/mockData';
 
 /**
@@ -36,7 +37,7 @@ const WeekView = ({ startDate, events = [] }) => {
     setTimetable(data);
   };
 
-  // Group events by date
+  // Group events by date and calculate lanes for each day
   const eventsByDate = events.reduce((acc, event) => {
     if (!acc[event.date]) {
       acc[event.date] = [];
@@ -44,6 +45,11 @@ const WeekView = ({ startDate, events = [] }) => {
     acc[event.date].push(event);
     return acc;
   }, {});
+
+  // Calculate lanes for each day to prevent overlaps
+  Object.keys(eventsByDate).forEach(date => {
+    eventsByDate[date] = calculateEventLanes(eventsByDate[date]);
+  });
 
   // Calculate time slot height (in pixels per minute)
   const minuteHeight = 2;
@@ -133,7 +139,7 @@ const WeekView = ({ startDate, events = [] }) => {
                     );
                   })}
 
-                  {/* Events Overlay */}
+                  {/* Events Overlay with Lane-based Layout */}
                   {dayEvents.map(event => {
                     const startMinutes = parseTimeToMinutes(event.startTime) - earliestMinutes;
                     const duration = parseTimeToMinutes(event.endTime) - parseTimeToMinutes(event.startTime);
@@ -143,24 +149,44 @@ const WeekView = ({ startDate, events = [] }) => {
                     const category = categories.find(c => c.id === event.category);
                     const hasConflicts = event.conflicts && event.conflicts.length > 0;
 
+                    // Get lane-based positioning to prevent overlaps
+                    const laneStyle = getEventLaneStyle(event, 0, 95); // Use 95% to leave margin
+                    const hasOverlaps = event.totalLanes > 1;
+
                     return (
                       <div
                         key={event.id}
                         onClick={() => navigate(`/event/${event.id}`)}
-                        className="absolute left-0 right-0 mx-1 border-2 rounded shadow-md cursor-pointer hover:shadow-lg transition-shadow z-10"
+                        className="absolute border-2 rounded shadow-md cursor-pointer hover:shadow-lg transition-shadow z-10"
                         style={{ 
                           top: `${top}px`, 
                           height: `${Math.max(height, 40)}px`,
+                          left: laneStyle.left,
+                          width: laneStyle.width,
+                          marginLeft: '2px',
+                          marginRight: '2px',
                           backgroundColor: `var(--color-${category?.color || 'gray'}-100)`,
                           borderColor: `var(--color-${category?.color || 'gray'})`
                         }}
                       >
                         <div className="p-1 text-xs h-full overflow-hidden">
                           <div className="font-bold flex items-center justify-between">
-                            <span>{category?.icon} {event.title}</span>
-                            {hasConflicts && <span>⚠️</span>}
+                            <span className="truncate">{category?.icon} {event.title}</span>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              {hasOverlaps && event.overlapCount > 0 && (
+                                <span 
+                                  className="inline-flex items-center justify-center w-4 h-4 text-xs bg-blue-500 text-white rounded-full"
+                                  title={`${event.overlapCount + 1} overlapping events`}
+                                >
+                                  {event.overlapCount + 1}
+                                </span>
+                              )}
+                              {hasConflicts && <span>⚠️</span>}
+                            </div>
                           </div>
-                          <div className="text-gray-700">{event.startTime} - {event.endTime}</div>
+                          {height > 30 && (
+                            <div className="text-gray-700 text-xs">{event.startTime} - {event.endTime}</div>
+                          )}
                         </div>
                       </div>
                     );

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Badge, Card, Modal, Loading } from '../components/common';
+import { useAuth, useLanguage } from '../hooks';
 import eventService from '../services/eventService';
 import { formatDateLong, formatTimestamp } from '../utils/dateUtils';
 import { categories } from '../data/mockData';
@@ -12,6 +13,9 @@ import { categories } from '../data/mockData';
 const EventDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const isAdmin = user?.role === 'admin';
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -68,7 +72,7 @@ const EventDetailsPage = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loading size="lg" text="Loading event..." />
+        <Loading size="lg" text={t('common.loadingEvent')} />
       </div>
     );
   }
@@ -80,9 +84,9 @@ const EventDetailsPage = () => {
           <svg className="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Event Not Found</h2>
-          <p className="text-gray-600 mb-4">The event you're looking for doesn't exist.</p>
-          <Button onClick={() => navigate('/')}>Back to Dashboard</Button>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('event.notFound')}</h2>
+          <p className="text-gray-600 mb-4">{t('event.notFoundDesc')}</p>
+          <Button onClick={() => navigate('/')}>{t('common.backToDashboard')}</Button>
         </div>
       </div>
     );
@@ -101,10 +105,10 @@ const EventDetailsPage = () => {
           onClick={() => navigate(-1)}
           className="mb-4"
         >
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 mr-2 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          Back
+          {t('common.back')}
         </Button>
 
         {/* Event Header */}
@@ -127,12 +131,19 @@ const EventDetailsPage = () => {
               </div>
             </div>
 
-            <Button
-              variant="danger"
-              onClick={() => setShowDeleteModal(true)}
-            >
-              Delete Event
-            </Button>
+            {isAdmin && (
+              <Button
+                variant="danger"
+                onClick={() => setShowDeleteModal(true)}
+              >
+                {t('event.delete')}
+              </Button>
+            )}
+            {!isAdmin && (
+              <Badge variant="default" size="lg">
+                👁️ {t('permission.viewOnly')}
+              </Badge>
+            )}
           </div>
 
           {/* Event Details */}
@@ -142,17 +153,17 @@ const EventDetailsPage = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <div>
-                <p className="text-sm text-gray-600">Date</p>
+                <p className="text-sm text-gray-600">{t('common.date')}</p>
                 <p className="font-semibold">{formatDateLong(event.date)}</p>
               </div>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-3 rtl:space-x-reverse">
               <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div>
-                <p className="text-sm text-gray-600">Time</p>
+                <p className="text-sm text-gray-600">{t('common.time')}</p>
                 <p className="font-semibold">{event.startTime} - {event.endTime}</p>
               </div>
             </div>
@@ -160,7 +171,7 @@ const EventDetailsPage = () => {
 
           {/* Last Updated */}
           <div className="text-sm text-gray-500 pt-4 border-t">
-            Last updated: {formatTimestamp(event.lastUpdated)}
+            {t('event.lastUpdated')}: {formatTimestamp(event.lastUpdated)}
           </div>
         </Card>
 
@@ -191,44 +202,56 @@ const EventDetailsPage = () => {
 
         {/* Notes Section */}
         <Card padding="lg" className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Event Notes</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">{t('event.notes')}</h2>
+          {!isAdmin && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+              <p className="text-sm text-blue-800">
+                👁️ {t('permission.viewOnly')}
+              </p>
+            </div>
+          )}
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add notes about this event..."
+            placeholder={t('event.addNotes')}
             rows={6}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            disabled={!isAdmin}
+            className={`w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none ${
+              !isAdmin ? 'bg-gray-50 cursor-not-allowed' : ''
+            }`}
           />
-          <div className="mt-4 flex justify-end">
-            <Button
-              onClick={handleSaveNotes}
-              disabled={saving || notes === event.notes}
-              variant="primary"
-            >
-              {saving ? 'Saving...' : 'Save Notes'}
-            </Button>
-          </div>
+          {isAdmin && (
+            <div className="mt-4 flex justify-end">
+              <Button
+                onClick={handleSaveNotes}
+                disabled={saving || notes === event.notes}
+                variant="primary"
+              >
+                {saving ? t('event.saving') : t('event.saveNotes')}
+              </Button>
+            </div>
+          )}
         </Card>
 
         {/* Change History */}
         <Card padding="lg">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Change History</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">{t('event.changeHistory')}</h2>
           {event.changeLog && event.changeLog.length > 0 ? (
             <div className="space-y-3">
               {[...event.changeLog].reverse().map((change, index) => (
-                <div key={index} className="flex items-start space-x-3 pb-3 border-b border-gray-200 last:border-0">
+                <div key={index} className="flex items-start space-x-3 rtl:space-x-reverse pb-3 border-b border-gray-200 last:border-0">
                   <div className="flex-shrink-0 w-2 h-2 mt-2 bg-primary rounded-full"></div>
                   <div className="flex-1">
                     <p className="text-sm font-medium text-gray-900">{change.note}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {formatTimestamp(change.timestamp)} • by {change.changedBy}
+                      {formatTimestamp(change.timestamp)} • {t('common.by')} {change.changedBy}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-center py-4">No change history available</p>
+            <p className="text-gray-500 text-center py-4">{t('event.noHistory')}</p>
           )}
         </Card>
       </div>
@@ -237,20 +260,20 @@ const EventDetailsPage = () => {
       <Modal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        title="Delete Event"
+        title={t('event.delete')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting...' : 'Delete Event'}
+              {deleting ? t('event.deleting') : t('event.delete')}
             </Button>
           </>
         }
       >
         <p className="text-gray-700">
-          Are you sure you want to delete "<strong>{event.title}</strong>"? This action cannot be undone.
+          {t('event.deleteConfirm')} "<strong>{event.title}</strong>"? {t('event.deleteWarning')}
         </p>
       </Modal>
     </div>

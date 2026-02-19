@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../hooks';
+import { useAuth, useLanguage } from '../hooks';
 import { Button, Input, Card } from '../components/common';
 
 /**
@@ -10,6 +10,7 @@ import { Button, Input, Card } from '../components/common';
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -50,11 +51,18 @@ const LoginPage = () => {
     setLoading(false);
   };
 
-  const fillDemoCredentials = () => {
-    setFormData({
-      email: 'demo@school.com',
-      password: 'demo123'
-    });
+  const fillDemoCredentials = (role = 'admin') => {
+    if (role === 'admin') {
+      setFormData({
+        email: 'admin@demo.com',
+        password: 'admin123'
+      });
+    } else {
+      setFormData({
+        email: 'user@demo.com',
+        password: 'user123'
+      });
+    }
     setError('');
   };
 
@@ -66,8 +74,8 @@ const LoginPage = () => {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-full mb-4">
             <span className="text-white text-2xl font-bold">TM</span>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">TermMap Board</h1>
-          <p className="text-gray-600">School Dashboard Login</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('app.title')}</h1>
+          <p className="text-gray-600">{t('auth.loginTitle')}</p>
         </div>
 
         {/* Demo Credentials Notice */}
@@ -77,17 +85,35 @@ const LoginPage = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div className="flex-1">
-              <p className="text-sm font-medium text-blue-900 mb-1">Demo Account</p>
-              <p className="text-xs text-blue-700 mb-2">
-                Email: demo@school.com<br />
-                Password: demo123
-              </p>
-              <button
-                onClick={fillDemoCredentials}
-                className="text-xs text-blue-600 hover:text-blue-800 underline"
-              >
-                Click to auto-fill
-              </button>
+              <p className="text-sm font-medium text-blue-900 mb-2">{t('auth.demoAccounts')}</p>
+              <div className="space-y-3">
+                <div className="bg-white p-2 rounded border border-blue-200">
+                  <p className="text-xs font-semibold text-blue-900 mb-1">👑 {t('auth.adminAccount')}</p>
+                  <p className="text-xs text-blue-700 mb-1">
+                    {t('auth.email')}: admin@demo.com<br />
+                    {t('auth.password')}: admin123
+                  </p>
+                  <button
+                    onClick={() => fillDemoCredentials('admin')}
+                    className="text-xs text-blue-600 hover:text-blue-800 underline"
+                  >
+                    {t('auth.autoFill')}
+                  </button>
+                </div>
+                <div className="bg-white p-2 rounded border border-blue-200">
+                  <p className="text-xs font-semibold text-blue-900 mb-1">👤 {t('auth.userAccount')}</p>
+                  <p className="text-xs text-blue-700 mb-1">
+                    {t('auth.email')}: user@demo.com<br />
+                    {t('auth.password')}: user123
+                  </p>
+                  <button
+                    onClick={() => fillDemoCredentials('user')}
+                    className="text-xs text-blue-600 hover:text-blue-800 underline"
+                  >
+                    {t('auth.autoFill')}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -95,23 +121,23 @@ const LoginPage = () => {
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="Email Address"
+            label={t('auth.email')}
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            placeholder="Enter your email"
+            placeholder={t('auth.email')}
             required
             disabled={loading}
           />
 
           <Input
-            label="Password"
+            label={t('auth.password')}
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
-            placeholder="Enter your password"
+            placeholder={t('auth.password')}
             required
             disabled={loading}
           />
@@ -128,23 +154,23 @@ const LoginPage = () => {
             className="w-full"
             disabled={loading}
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? t('auth.loggingIn') : t('auth.login')}
           </Button>
         </form>
 
         {/* Footer */}
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
-            Don't have an account?{' '}
+            {t('auth.noAccount')}{' '}
             <Link to="/register" className="text-primary hover:underline font-medium">
-              Register here
+              {t('auth.registerHere')}
             </Link>
           </p>
         </div>
 
         <div className="mt-4 pt-4 border-t border-gray-200 text-center">
           <p className="text-xs text-gray-500">
-            Mock Authentication - No real credentials required
+            {t('auth.mockAuth')}
           </p>
         </div>
       </Card>

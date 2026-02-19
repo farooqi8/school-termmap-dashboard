@@ -39,6 +39,7 @@ class AuthService {
         id: user.id,
         email: user.email,
         name: user.name,
+        role: user.role || 'user',
         loginTime: new Date().toISOString()
       };
       
@@ -53,10 +54,10 @@ class AuthService {
 
   /**
    * Mock registration
-   * @param {object} userData - User data {email, password, name}
+   * @param {object} userData - User data {email, password, name, role}
    * @returns {Promise<{success: boolean, user?: object, error?: string}>}
    */
-  async register({ email, password, name }) {
+  async register({ email, password, name, role = 'user' }) {
     try {
       // Get existing users
       const users = await storageService.getItem(USERS_KEY) || [];
@@ -72,6 +73,7 @@ class AuthService {
         email,
         password, // TODO: In production, never store plain passwords!
         name,
+        role: role || 'user',
         createdAt: new Date().toISOString()
       };
 
@@ -83,6 +85,7 @@ class AuthService {
         id: newUser.id,
         email: newUser.email,
         name: newUser.name,
+        role: newUser.role,
         loginTime: new Date().toISOString()
       };
       
@@ -127,22 +130,45 @@ class AuthService {
   }
 
   /**
-   * Initialize demo user (for testing)
+   * Initialize demo users (for testing)
    */
   async initializeDemoUser() {
     const users = await storageService.getItem(USERS_KEY) || [];
     
-    // Add demo user if not exists
-    if (!users.some(u => u.email === 'demo@school.com')) {
+    // Add demo admin if not exists
+    if (!users.some(u => u.email === 'admin@demo.com')) {
       users.push({
-        id: 'user_demo',
-        email: 'demo@school.com',
-        password: 'demo123',
-        name: 'Demo User',
+        id: 'user_admin',
+        email: 'admin@demo.com',
+        password: 'admin123',
+        name: 'Admin User',
+        role: 'admin',
         createdAt: new Date().toISOString()
       });
-      await storageService.setItem(USERS_KEY, users);
     }
+
+    // Add demo user if not exists
+    if (!users.some(u => u.email === 'user@demo.com')) {
+      users.push({
+        id: 'user_demo',
+        email: 'user@demo.com',
+        password: 'user123',
+        name: 'Regular User',
+        role: 'user',
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    await storageService.setItem(USERS_KEY, users);
+  }
+
+  /**
+   * Check if current user is admin
+   * @returns {Promise<boolean>}
+   */
+  async isAdmin() {
+    const user = await this.getCurrentUser();
+    return user?.role === 'admin';
   }
 }
 
